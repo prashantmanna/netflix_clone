@@ -1,0 +1,202 @@
+import 'package:flutter/material.dart';
+import 'package:netflix_clone/screens/MovieDetailsScreen.dart';
+import 'package:netflix_clone/widgets/AllMoviesWidget.dart';
+import '../models/movieModel.dart';
+
+class Moviecardwidget extends StatelessWidget {
+  final Future<List<movieModel>> moviesFuture;
+  final String? headlineText;
+  final String? language;
+
+  const Moviecardwidget({
+    super.key,
+    required this.moviesFuture,
+    this.headlineText,
+    this.language,
+  });
+
+  List<movieModel> filterMovies(List<movieModel> movies) {
+    if (headlineText == null || language == null) return movies;
+
+    return movies.where((movie) {
+      final matchesLanguage = movie.language
+          .map((lang) => lang.toLowerCase())
+          .contains(language!.toLowerCase());
+
+      final genreKeyword = headlineText!.toLowerCase();
+      final matchesGenre = movie.genre
+          .map((g) => g.toLowerCase())
+          .any((g) => genreKeyword.contains(g) || g.contains(genreKeyword));
+
+      final moviesAction = genreKeyword.contains("action");
+      if (moviesAction) {
+        return movie.genre.map((g) => g.toLowerCase()).contains("action");
+      }
+
+      final comedyMovies = genreKeyword.contains("comedy");
+      if (comedyMovies && language!.toLowerCase() == "hindi") {
+        return movie.genre.map((g) => g.toLowerCase()).contains("comedy");
+      }
+
+      final popularMovies = genreKeyword.contains("popular");
+      if (popularMovies) {
+        return movie.popularity > 60;
+      }
+
+      return matchesLanguage ||
+          matchesGenre ||
+          moviesAction ||
+          comedyMovies ||
+          popularMovies;
+    }).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 300,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (headlineText != null) // only show headline if provided
+            Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: Row(
+                children: [
+                  Text(
+                    headlineText!,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(width: 7),
+                  InkWell(
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => AllMoviesCardWidget(),
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+          SizedBox(
+            height: 220,
+            child: FutureBuilder<List<movieModel>>(
+              future: moviesFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(
+                    child: CircularProgressIndicator(color: Colors.red),
+                  );
+                }
+
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Text(
+                      snapshot.error.toString(),
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                  );
+                }
+
+                if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                  return const Center(
+                    child: Text(
+                      "No movies found",
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  );
+                }
+
+                final movies = snapshot.data!;
+                final filteredMovies = filterMovies(movies);
+
+                if (filteredMovies.isEmpty) {
+                  return const Center(
+                    child: Text(
+                      "No matching movies",
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  );
+                }
+
+                return ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: filteredMovies.length,
+                  itemBuilder: (context, index) {
+                    final movie = filteredMovies[index];
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Column(
+                        children: [
+                          InkWell(
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => MovieDetailsScreen(
+                                  imageUrl: movie.imageUrl,
+                                  title: movie.title,
+                                  genre: movie.genre.isNotEmpty
+                                      ? movie.genre[0]
+                                      : "",
+                                  rating: movie.rating,
+                                  releaseYear: movie.releaseYear,
+                                  popularity: movie.popularity,
+                                  duration: movie.duration,
+                                  description: movie.description,
+                                ),
+                              ),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: Image.network(
+                                movie.imageUrl,
+                                height: 160,
+                                width: 110,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Container(
+                                    height: 160,
+                                    width: 110,
+                                    color: Colors.grey[800],
+                                    child: const Icon(
+                                      Icons.broken_image,
+                                      color: Colors.white,
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            width: 110,
+                            child: Text(
+                              movie.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
