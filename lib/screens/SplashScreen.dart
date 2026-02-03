@@ -2,9 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
-import 'package:netflix_clone/models/movieModel.dart';
 import 'package:netflix_clone/screens/BottomNavBar.dart';
-import 'package:netflix_clone/screens/DashBoardScreen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});

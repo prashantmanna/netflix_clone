@@ -2,9 +2,13 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:netflix_clone/models/movieModel.dart';
+import 'package:netflix_clone/screens/BottomNavBar.dart';
+import 'package:netflix_clone/screens/MovieVideo.dart';
 import 'package:netflix_clone/services/api_services.dart';
 import 'package:netflix_clone/widgets/AllMoviesWidget.dart';
+import 'package:netflix_clone/widgets/CustomWatchListCard.dart';
 import 'package:netflix_clone/widgets/movieCardWidget.dart';
+import 'package:video_player/video_player.dart';
 
 class MovieDetailsScreen extends StatefulWidget {
   final String imageUrl;
@@ -15,6 +19,7 @@ class MovieDetailsScreen extends StatefulWidget {
   final String duration;
   final int popularity;
   final String description;
+  final String videoUrl;
   const MovieDetailsScreen({
     super.key,
     required this.imageUrl,
@@ -25,6 +30,7 @@ class MovieDetailsScreen extends StatefulWidget {
     required this.duration,
     required this.popularity,
     required this.description,
+    required this.videoUrl,
   });
 
   @override
@@ -44,9 +50,10 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(
-              height: MediaQuery.of(context).size.height * 0.5,
+              height: MediaQuery.of(context).size.height * 0.63,
               child: Stack(
                 children: [
                   // Gradient background
@@ -69,7 +76,11 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                     left: 10,
                     top: 30,
                     child: InkWell(
-                      onTap: () => Navigator.pop(context),
+                      onTap: () => Navigator.pushAndRemoveUntil(
+                        context,
+                        MaterialPageRoute(builder: (context) => BottomNavBar()),
+                        (route) => false,
+                      ),
                       child: Icon(
                         CupertinoIcons.arrow_left_circle,
                         size: 40,
@@ -93,15 +104,15 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
 
                   // Horizontal list of tags/years
                   Positioned(
-                    bottom: 20,
+                    bottom: 150,
                     left: 0,
                     right: 0,
                     child: SizedBox(
                       height: 40,
                       child: Expanded(
                         child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            SizedBox(width: 5),
                             Chip(label: Text(widget.genre)),
                             SizedBox(width: 5),
                             Chip(label: Text(widget.rating.toString())),
@@ -116,19 +127,155 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                       ),
                     ),
                   ),
+                  Positioned(
+                    top: MediaQuery.of(context).size.height * 0.51,
+                    left: 20,
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => MoviePlayer(
+                            videoUrl:
+                                "https://www.youtube.com/watch?v=GY4BgdUSpbE",
+                          ),
+                        ),
+                      ),
+
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        maximumSize: Size(
+                          MediaQuery.of(context).size.width * 0.9,
+                          50,
+                        ),
+                        minimumSize: Size(
+                          MediaQuery.of(context).size.width * 0.9,
+                          50,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.play_arrow_sharp,
+                            size: 20,
+                            color: Colors.black,
+                          ),
+                          SizedBox(width: 10),
+                          Text(
+                            "Watch From Beginning",
+                            style: GoogleFonts.poppins(color: Colors.black),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    bottom: 5,
+                    left: 20,
+                    child: ElevatedButton(
+                      onPressed: () {},
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.grey[800],
+                        maximumSize: Size(
+                          MediaQuery.of(context).size.width * 0.9,
+                          50,
+                        ),
+                        minimumSize: Size(
+                          MediaQuery.of(context).size.width * 0.9,
+                          50,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.file_download_sharp,
+                            size: 20,
+                            color: Colors.white,
+                          ),
+                          SizedBox(width: 10),
+                          Text(
+                            "Download",
+                            style: GoogleFonts.poppins(color: Colors.white),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
+              ),
+            ),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                CustomWatchListCard(icons: Icons.add, title: "WatchList"),
+                CustomWatchListCard(icons: Icons.thumb_up_sharp, title: "Like"),
+                CustomWatchListCard(
+                  icons: Icons.thumb_down,
+                  title: "Not for Me",
+                ),
+                CustomWatchListCard(icons: Icons.share, title: "Share"),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Text(
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w400,
+                  fontSize: 14,
+                  letterSpacing: 1,
+                  wordSpacing: 1,
+                ),
+                widget.description,
               ),
             ),
             Padding(
               padding: const EdgeInsets.all(8.0),
               child: Text(
                 style: GoogleFonts.poppins(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 18,
+                  fontWeight: FontWeight.w400,
+                  fontSize: 14,
                   letterSpacing: 1,
                   wordSpacing: 1,
                 ),
-                widget.description,
+                widget.genre,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Text(
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w400,
+                  fontSize: 14,
+                  letterSpacing: 1,
+                  wordSpacing: 1,
+                ),
+                "IMDB's Rating: " + widget.rating.toString(),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Text(
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w400,
+                  fontSize: 14,
+                  letterSpacing: 1,
+                  wordSpacing: 1,
+                ),
+                widget.releaseYear.toString() + " " + widget.duration,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Text(
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w400,
+                  fontSize: 14,
+                  letterSpacing: 1,
+                  wordSpacing: 1,
+                ),
+                "Popularity: " + widget.popularity.toString(),
               ),
             ),
             Container(
@@ -149,7 +296,8 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => AllMoviesCardWidget(),
+                          builder: (context) =>
+                              AllMoviesCardWidget(movieName: ""),
                         ),
                       ),
                       child: Text(

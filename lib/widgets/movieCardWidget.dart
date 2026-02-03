@@ -7,47 +7,61 @@ class Moviecardwidget extends StatelessWidget {
   final Future<List<movieModel>> moviesFuture;
   final String? headlineText;
   final String? language;
-
+  final String? type;
   const Moviecardwidget({
     super.key,
     required this.moviesFuture,
     this.headlineText,
     this.language,
+    this.type,
   });
-
   List<movieModel> filterMovies(List<movieModel> movies) {
     if (headlineText == null || language == null) return movies;
 
     return movies.where((movie) {
+      final genreKeyword = headlineText!.toLowerCase();
+
       final matchesLanguage = movie.language
           .map((lang) => lang.toLowerCase())
           .contains(language!.toLowerCase());
 
-      final genreKeyword = headlineText!.toLowerCase();
       final matchesGenre = movie.genre
           .map((g) => g.toLowerCase())
           .any((g) => genreKeyword.contains(g) || g.contains(genreKeyword));
 
-      final moviesAction = genreKeyword.contains("action");
-      if (moviesAction) {
-        return movie.genre.map((g) => g.toLowerCase()).contains("action");
-      }
+      final matchesType = movie.type.toLowerCase().contains(genreKeyword);
+
+      final moviesAction =
+          genreKeyword.contains("action") &&
+          movie.genre.map((g) => g.toLowerCase()).contains("action");
 
       final comedyMovies = genreKeyword.contains("comedy");
-      if (comedyMovies && language!.toLowerCase() == "hindi") {
-        return movie.genre.map((g) => g.toLowerCase()).contains("comedy");
-      }
 
-      final popularMovies = genreKeyword.contains("popular");
-      if (popularMovies) {
-        return movie.popularity > 60;
+      if (comedyMovies) {
+        return movie.genre
+            .map((movie) => movie.toLowerCase())
+            .contains("comedy");
       }
+      final anime = genreKeyword.contains("anime");
+      if (anime) {
+        return movie.type.toLowerCase() == "anime" ||
+            movie.genre.map((g) => g.toLowerCase()).contains("anime");
+      }
+      final popularMovies =
+          genreKeyword.contains("popular") && movie.popularity > 60;
 
+      final webSeries = genreKeyword.toLowerCase().contains("web series");
+      if (webSeries) {
+        return movie.type.toLowerCase() == "series";
+      }
       return matchesLanguage ||
           matchesGenre ||
+          matchesType ||
           moviesAction ||
           comedyMovies ||
-          popularMovies;
+          popularMovies ||
+          webSeries ||
+          anime;
     }).toList();
   }
 
@@ -76,7 +90,9 @@ class Moviecardwidget extends StatelessWidget {
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => AllMoviesCardWidget(),
+                        builder: (context) => AllMoviesCardWidget(
+                          movieName: headlineText.toString(),
+                        ),
                       ),
                     ),
                     child: const Icon(
@@ -153,6 +169,7 @@ class Moviecardwidget extends StatelessWidget {
                                   popularity: movie.popularity,
                                   duration: movie.duration,
                                   description: movie.description,
+                                  videoUrl: movie.videoUrl ?? "",
                                 ),
                               ),
                             ),

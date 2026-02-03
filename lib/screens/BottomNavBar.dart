@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:netflix_clone/models/movieModel.dart';
 import 'package:netflix_clone/screens/DashBoardScreen.dart';
 import 'package:netflix_clone/screens/NewAndHotScreen.dart';
 import 'package:netflix_clone/screens/SearchScreen.dart';

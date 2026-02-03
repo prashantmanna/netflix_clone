@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:netflix_clone/models/movieModel.dart';
 
-const baseUrl = "http://10.0.2.2:3000/movies/";
+const baseUrl = "https://backend-api-netflix-clone.onrender.com/movies/";
 
 class ApiServices {
   Future<List<movieModel>> getMovies() async {
@@ -26,8 +26,11 @@ class ApiServices {
   }
 
   Future<List<movieModel>> getMoviesByName(String name) async {
+    final encodedName = Uri.encodeComponent(name);
     final response = await http.get(
-      Uri.parse('http://10.0.2.2:3000/movies/title/$name'),
+      Uri.parse(
+        "https://backend-api-netflix-clone.onrender.com/movies/title/$encodedName",
+      ),
     );
 
     if (response.statusCode == 200) {

@@ -45,19 +45,18 @@ class Customcarousel extends StatelessWidget {
                       popularity: movie.popularity,
                       duration: movie.duration,
                       description: movie.description,
+                      videoUrl: movie.videoUrl ?? "",
                     ),
                   ),
                 ),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(10),
 
-                  child: Image.network(
-                    movie.imageUrl,
-
-                    width: double.infinity,
+                  child: CachedNetworkImage(
+                    imageUrl: movie.imageUrl,
+                    width: size.width,
+                    height: size.height * 0.33 < 300 ? 300 : size.height,
                     fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) =>
-                        Center(child: Icon(Icons.broken_image)),
                   ),
                 ),
               );

@@ -90,6 +90,7 @@ class _SearchscreenState extends State<SearchScreen> {
                                     rating: movies[index].rating,
                                     releaseYear: movies[index].releaseYear,
                                     title: movies[index].title,
+                                    videoUrl: movies[index].videoUrl ?? "",
                                   ),
                                 ),
                               ),

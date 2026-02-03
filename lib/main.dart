@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:netflix_clone/screens/SplashScreen.dart';
+import 'package:netflix_clone/screens/BottomNavBar.dart';
 
 void main() {
   runApp(MyNetflixApp());
@@ -28,7 +28,7 @@ class MyNetflixApp extends StatelessWidget {
       themeMode: ThemeMode.dark,
       darkTheme: ThemeData.dark(),
       title: 'My Netflix Clone App',
-      home: SplashScreen(),
+      home: BottomNavBar(),
     );
   }
 }

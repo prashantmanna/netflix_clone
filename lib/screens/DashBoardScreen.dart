@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:netflix_clone/models/movieModel.dart';
+import 'package:netflix_clone/screens/SearchScreen.dart';
+import 'package:netflix_clone/screens/WishListScreen.dart';
 import 'package:netflix_clone/services/api_services.dart';
 import 'package:netflix_clone/widgets/customCarousel.dart';
 import 'package:netflix_clone/widgets/movieCardWidget.dart';
@@ -25,18 +27,34 @@ class _DashBoardScreenState extends State<DashBoardScreen> {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
-        title: Image.asset('assets/logo.png', height: 50, width: 120),
         backgroundColor: Colors.black,
+        centerTitle: false, // VERY important
+        titleSpacing: 8, // controls left padding
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Image.asset(
+              'assets/movissh.png',
+              height: 140, // you control height freely
+            ),
+          ],
+        ),
         actions: [
           IconButton(
             icon: Icon(Icons.search, color: Colors.white),
             onPressed: () {
-              // Action for search button
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => SearchScreen()),
+              );
             },
           ),
           SizedBox(width: 10),
           InkWell(
-            onTap: () => {},
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => WishListScreen()),
+            ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(6.0),
               child: Container(color: Colors.blue, height: 25, width: 25),
@@ -69,12 +87,14 @@ class _DashBoardScreenState extends State<DashBoardScreen> {
             moviesFuture: moviesFuture,
             headlineText: "Web Series",
             language: "English",
+            type: "series",
           ),
           Moviecardwidget(
             moviesFuture: moviesFuture,
             headlineText: "Comedy Movies",
             language: "English",
           ),
+          Moviecardwidget(moviesFuture: moviesFuture, headlineText: "Anime"),
           Moviecardwidget(
             moviesFuture: moviesFuture,
             headlineText: "Action Movies",

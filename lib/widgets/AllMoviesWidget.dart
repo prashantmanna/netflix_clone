@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -6,7 +7,8 @@ import 'package:netflix_clone/screens/MovieDetailsScreen.dart';
 import 'package:netflix_clone/services/api_services.dart';
 
 class AllMoviesCardWidget extends StatefulWidget {
-  const AllMoviesCardWidget({super.key});
+  const AllMoviesCardWidget({super.key, required this.movieName});
+  final String movieName;
 
   @override
   State<AllMoviesCardWidget> createState() => _AllMoviesCardWidgetState();
@@ -38,6 +40,8 @@ class _AllMoviesCardWidgetState extends State<AllMoviesCardWidget> {
 
         final movies = snapshot.data;
 
+        // final filteredMovies = widget.filterMovies(movies);
+
         return GridView.builder(
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 3,
@@ -59,6 +63,7 @@ class _AllMoviesCardWidgetState extends State<AllMoviesCardWidget> {
                     duration: movie.duration,
                     popularity: movie.popularity,
                     description: movie.description,
+                    videoUrl: movie.videoUrl ?? "",
                   ),
                 ),
               ),
@@ -70,19 +75,9 @@ class _AllMoviesCardWidgetState extends State<AllMoviesCardWidget> {
                       // let the image take available space
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(8),
-                        child: Image.network(
-                          movie.imageUrl,
+                        child: CachedNetworkImage(
+                          imageUrl: movie.imageUrl,
                           fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) =>
-                              Container(
-                                height: 160,
-                                width: 110,
-                                color: Colors.grey[800],
-                                child: const Icon(
-                                  Icons.broken_image,
-                                  color: Colors.white,
-                                ),
-                              ),
                         ),
                       ),
                     ),
