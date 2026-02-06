@@ -8,7 +8,6 @@ import 'package:netflix_clone/services/api_services.dart';
 import 'package:netflix_clone/widgets/AllMoviesWidget.dart';
 import 'package:netflix_clone/widgets/CustomWatchListCard.dart';
 import 'package:netflix_clone/widgets/movieCardWidget.dart';
-import 'package:video_player/video_player.dart';
 
 class MovieDetailsScreen extends StatefulWidget {
   final String imageUrl;
@@ -134,13 +133,10 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                       onPressed: () => Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => MoviePlayer(
-                            videoUrl:
-                                "https://www.youtube.com/watch?v=GY4BgdUSpbE",
-                          ),
+                          builder: (context) =>
+                              MoviePlayer(videoUrl: widget.videoUrl),
                         ),
                       ),
-
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
                         maximumSize: Size(

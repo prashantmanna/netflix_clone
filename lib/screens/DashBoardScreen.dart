@@ -64,43 +64,48 @@ class _DashBoardScreenState extends State<DashBoardScreen> {
         ],
       ),
 
-      body: ListView(
-        children: [
-          Customcarousel(movies: moviesFuture),
-          Moviecardwidget(
-            moviesFuture: moviesFuture,
-            headlineText: "Hindi Movies",
-            language: "Hindi",
-          ),
+      body: RefreshIndicator(
+        color: Colors.red,
+        backgroundColor: Colors.black,
+        onRefresh: () => moviesFuture,
+        child: ListView(
+          children: [
+            Customcarousel(movies: moviesFuture),
+            Moviecardwidget(
+              moviesFuture: moviesFuture,
+              headlineText: "Hindi Movies",
+              language: "Hindi",
+            ),
 
-          Moviecardwidget(
-            moviesFuture: moviesFuture,
-            headlineText: "Hollywood Movies",
-            language: "English",
-          ),
-          Moviecardwidget(
-            moviesFuture: moviesFuture,
-            headlineText: "Popular Movies",
-            language: "",
-          ),
-          Moviecardwidget(
-            moviesFuture: moviesFuture,
-            headlineText: "Web Series",
-            language: "English",
-            type: "series",
-          ),
-          Moviecardwidget(
-            moviesFuture: moviesFuture,
-            headlineText: "Comedy Movies",
-            language: "English",
-          ),
-          Moviecardwidget(moviesFuture: moviesFuture, headlineText: "Anime"),
-          Moviecardwidget(
-            moviesFuture: moviesFuture,
-            headlineText: "Action Movies",
-            language: "English",
-          ),
-        ],
+            Moviecardwidget(
+              moviesFuture: moviesFuture,
+              headlineText: "Hollywood Movies",
+              language: "English",
+            ),
+            Moviecardwidget(
+              moviesFuture: moviesFuture,
+              headlineText: "Popular Movies",
+              language: "",
+            ),
+            Moviecardwidget(
+              moviesFuture: moviesFuture,
+              headlineText: "Web Series",
+              language: "English",
+              type: "series",
+            ),
+            Moviecardwidget(
+              moviesFuture: moviesFuture,
+              headlineText: "Comedy Movies",
+              language: "English",
+            ),
+            Moviecardwidget(moviesFuture: moviesFuture, headlineText: "Anime"),
+            Moviecardwidget(
+              moviesFuture: moviesFuture,
+              headlineText: "Action Movies",
+              language: "English",
+            ),
+          ],
+        ),
       ),
     );
   }

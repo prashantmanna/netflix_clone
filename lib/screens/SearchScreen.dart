@@ -44,89 +44,97 @@ class _SearchscreenState extends State<SearchScreen> {
               child: CupertinoSearchTextField(controller: controller),
             ),
             Expanded(
-              child: FutureBuilder<List<movieModel>>(
-                future: controller.text.isEmpty
-                    ? moviesFuture
-                    : ApiServices().getMoviesByName(controller.text),
-                builder: (context, snapshot) {
-                  final movies = snapshot.data ?? [];
+              child: RefreshIndicator(
+                color: Colors.red,
+                onRefresh: () => moviesFuture,
+                child: FutureBuilder<List<movieModel>>(
+                  future: controller.text.isEmpty
+                      ? moviesFuture
+                      : ApiServices().getMoviesByName(controller.text),
+                  builder: (context, snapshot) {
+                    final movies = snapshot.data ?? [];
 
-                  if (movies.isEmpty) {
-                    return Center(child: Text("No Movies Found"));
-                  }
+                    if (movies.isEmpty) {
+                      return Center(child: Text("No Movies Found"));
+                    }
 
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return Center(child: const CircularProgressIndicator());
-                  }
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return Center(child: const CircularProgressIndicator());
+                    }
 
-                  if (snapshot.hasError) {
-                    return const Text("Error loading movies");
-                  }
+                    if (snapshot.hasError) {
+                      return const Text("Error loading movies");
+                    }
 
-                  return GridView.builder(
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3,
-                          mainAxisSpacing: 10,
-                          childAspectRatio: 0.5,
-                          crossAxisSpacing: 10,
-                        ),
-                    itemCount: movies.length,
-                    itemBuilder: (context, index) {
-                      return Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Column(
-                          children: [
-                            GestureDetector(
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => MovieDetailsScreen(
-                                    imageUrl: movies[index].imageUrl,
-                                    description: movies[index].description,
-                                    duration: movies[index].duration,
-                                    genre: movies[index].genre[0],
-                                    popularity: movies[index].popularity,
-                                    rating: movies[index].rating,
-                                    releaseYear: movies[index].releaseYear,
-                                    title: movies[index].title,
-                                    videoUrl: movies[index].videoUrl ?? "",
+                    return GridView.builder(
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3,
+                            mainAxisSpacing: 10,
+                            childAspectRatio: 0.5,
+                            crossAxisSpacing: 10,
+                          ),
+                      itemCount: movies.length,
+                      itemBuilder: (context, index) {
+                        return Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Column(
+                            children: [
+                              GestureDetector(
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => MovieDetailsScreen(
+                                      imageUrl: movies[index].imageUrl,
+                                      description: movies[index].description,
+                                      duration: movies[index].duration,
+                                      genre: movies[index].genre[0],
+                                      popularity: movies[index].popularity,
+                                      rating: movies[index].rating,
+                                      releaseYear: movies[index].releaseYear,
+                                      title: movies[index].title,
+                                      videoUrl: movies[index].videoUrl ?? "",
+                                    ),
+                                  ),
+                                ),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadiusGeometry.circular(
+                                    8,
+                                  ),
+                                  child: Image.network(
+                                    movies[index].imageUrl,
+                                    height: 200,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return Center(
+                                        child: Container(
+                                          height: 200,
+                                          width: 160,
+                                          color: Colors.grey,
+                                          child: Icon(
+                                            Icons.broken_image,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      );
+                                    },
                                   ),
                                 ),
                               ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadiusGeometry.circular(8),
-                                child: Image.network(
-                                  movies[index].imageUrl,
-                                  height: 200,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) {
-                                    return Center(
-                                      child: Container(
-                                        height: 200,
-                                        width: 160,
-                                        color: Colors.grey,
-                                        child: Icon(
-                                          Icons.broken_image,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    );
-                                  },
+                              const SizedBox(height: 5),
+                              Text(
+                                movies[index].title,
+                                style: TextStyle(
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: 5),
-                            Text(
-                              movies[index].title,
-                              style: TextStyle(overflow: TextOverflow.ellipsis),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  );
-                },
+                            ],
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
               ),
             ),
           ],
