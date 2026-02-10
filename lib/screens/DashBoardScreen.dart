@@ -35,7 +35,9 @@ class _DashBoardScreenState extends State<DashBoardScreen> {
           children: [
             Image.asset(
               'assets/movissh.png',
-              height: 140, // you control height freely
+              height: 100,
+              width: 120,
+              fit: BoxFit.cover, // you control height freely
             ),
           ],
         ),
@@ -98,7 +100,10 @@ class _DashBoardScreenState extends State<DashBoardScreen> {
               headlineText: "Comedy Movies",
               language: "English",
             ),
-            Moviecardwidget(moviesFuture: moviesFuture, headlineText: "Anime"),
+            Moviecardwidget(
+              moviesFuture: moviesFuture,
+              headlineText: "Thriller Movies",
+            ),
             Moviecardwidget(
               moviesFuture: moviesFuture,
               headlineText: "Action Movies",

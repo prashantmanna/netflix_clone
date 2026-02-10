@@ -54,10 +54,6 @@ class _SearchscreenState extends State<SearchScreen> {
                   builder: (context, snapshot) {
                     final movies = snapshot.data ?? [];
 
-                    if (movies.isEmpty) {
-                      return Center(child: Text("No Movies Found"));
-                    }
-
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return Center(child: const CircularProgressIndicator());
                     }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/state_manager.dart';
 // ignore: depend_on_referenced_packages
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 

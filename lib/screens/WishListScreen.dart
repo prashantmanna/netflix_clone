@@ -1,7 +1,11 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:get/route_manager.dart';
+import 'package:get/state_manager.dart';
 import 'package:netflix_clone/models/movieModel.dart';
+import 'package:netflix_clone/screens/MoviePlayer.dart';
 import 'package:netflix_clone/services/api_services.dart';
+import 'package:video_player/video_player.dart';
 
 class WishListScreen extends StatefulWidget {
   const WishListScreen({super.key});
@@ -113,7 +117,18 @@ class _WishListScreenState extends State<WishListScreen> {
                                             size: 24,
                                           ),
                                           onPressed: () {
-                                            // Handle play button press
+                                            Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (context) =>
+                                                    MoviePlayer(
+                                                      videoUrl:
+                                                          moviesList[index]
+                                                              .videoUrl ??
+                                                          "",
+                                                    ),
+                                              ),
+                                            );
                                           },
                                         ),
                                       ),

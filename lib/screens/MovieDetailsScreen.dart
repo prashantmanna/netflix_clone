@@ -1,13 +1,15 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:get/route_manager.dart';
+import 'package:get/utils.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:netflix_clone/models/movieModel.dart';
-import 'package:netflix_clone/screens/BottomNavBar.dart';
-import 'package:netflix_clone/screens/MovieVideo.dart';
+import 'package:netflix_clone/screens/MoviePlayer.dart';
 import 'package:netflix_clone/services/api_services.dart';
 import 'package:netflix_clone/widgets/AllMoviesWidget.dart';
 import 'package:netflix_clone/widgets/CustomWatchListCard.dart';
 import 'package:netflix_clone/widgets/movieCardWidget.dart';
+import 'package:share_plus/share_plus.dart';
 
 class MovieDetailsScreen extends StatefulWidget {
   final String imageUrl;
@@ -38,6 +40,8 @@ class MovieDetailsScreen extends StatefulWidget {
 
 class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
   late Future<List<movieModel>> moviesFuture;
+  bool isLiked = false;
+  // bool isNotLiked = false;
   @override
   void initState() {
     super.initState();
@@ -75,11 +79,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                     left: 10,
                     top: 30,
                     child: InkWell(
-                      onTap: () => Navigator.pushAndRemoveUntil(
-                        context,
-                        MaterialPageRoute(builder: (context) => BottomNavBar()),
-                        (route) => false,
-                      ),
+                      onTap: () => Navigator.pop(context),
                       child: Icon(
                         CupertinoIcons.arrow_left_circle,
                         size: 40,
@@ -92,10 +92,17 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                   Positioned(
                     right: 10,
                     top: 35,
-                    child: Icon(
-                      CupertinoIcons.heart,
-                      size: 30,
-                      color: Colors.white,
+                    child: InkWell(
+                      onTap: () => setState(() {
+                        isLiked = !isLiked;
+                      }),
+                      child: Icon(
+                        isLiked
+                            ? CupertinoIcons.heart
+                            : CupertinoIcons.heart_fill,
+                        size: 30,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
 
@@ -205,13 +212,38 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                CustomWatchListCard(icons: Icons.add, title: "WatchList"),
-                CustomWatchListCard(icons: Icons.thumb_up_sharp, title: "Like"),
                 CustomWatchListCard(
-                  icons: Icons.thumb_down,
+                  icons: Icons.add,
+                  title: "WatchList",
+                  onTap: () => Get.snackbar(
+                    "Added to Wishlist",
+                    widget.title,
+                    backgroundColor: Colors.deepPurpleAccent,
+                    colorText: Colors.white,
+                  ),
+                ),
+                CustomWatchListCard(
+                  onTap: () => setState(() {
+                    isLiked = !isLiked;
+                  }),
+                  icons: isLiked ? Icons.thumb_up : Icons.thumb_up_outlined,
+                  title: "Like",
+                ),
+                CustomWatchListCard(
+                  onTap: () => setState(() {
+                    isLiked = !isLiked;
+                  }),
+                  icons: isLiked ? Icons.thumb_down_outlined : Icons.thumb_down,
                   title: "Not for Me",
                 ),
-                CustomWatchListCard(icons: Icons.share, title: "Share"),
+                CustomWatchListCard(
+                  icons: Icons.share,
+                  title: "Share",
+                  onTap: () async {
+                    final video = widget.videoUrl;
+                    await Share.share(video);
+                  },
+                ),
               ],
             ),
             Padding(

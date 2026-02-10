@@ -17,7 +17,6 @@ class Moviecardwidget extends StatelessWidget {
   });
   List<movieModel> filterMovies(List<movieModel> movies) {
     if (headlineText == null || language == null) return movies;
-
     return movies.where((movie) {
       final genreKeyword = headlineText!.toLowerCase();
 
@@ -36,6 +35,11 @@ class Moviecardwidget extends StatelessWidget {
           movie.genre.map((g) => g.toLowerCase()).contains("action");
 
       final comedyMovies = genreKeyword.contains("comedy");
+
+      final scifi =
+          genreKeyword.contains("Sci-Fi") &&
+          movie.genre.map((g) => g.toLowerCase()).contains("Sci-Fi");
+      ;
 
       if (comedyMovies) {
         return movie.genre
@@ -61,7 +65,7 @@ class Moviecardwidget extends StatelessWidget {
           comedyMovies ||
           popularMovies ||
           webSeries ||
-          anime;
+          scifi;
     }).toList();
   }
 

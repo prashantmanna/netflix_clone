@@ -7,14 +7,12 @@ const baseUrl = "https://backend-api-netflix-clone.onrender.com/movies/";
 
 class ApiServices {
   Future<List<movieModel>> getMovies() async {
-    http.Response response = await http
-        .get(
-          Uri.parse(baseUrl),
-          headers: <String, String>{
-            "Content-type": "application/json;charset=UTF-8",
-          },
-        )
-        .timeout(const Duration(seconds: 5));
+    http.Response response = await http.get(
+      Uri.parse(baseUrl),
+      headers: <String, String>{
+        "Content-type": "application/json;charset=UTF-8",
+      },
+    );
     if (response.statusCode == 200) {
       print("Sucessfully fetched movies");
       List<dynamic> jsonData = json.decode(response.body);
